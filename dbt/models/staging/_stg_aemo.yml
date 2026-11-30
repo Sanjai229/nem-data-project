@@ -3,6 +3,10 @@ version: 2
 models:
   - name: stg_aemo__price
     description: AEMO 5-minute price per region. INTERVENTION = 0 only, keyed by interval start (AEST), Oct 2025 to Sep 2026.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["region_code", "interval_start_aest"]
     columns:
       - name: region_code
         description: NEM region, e.g. NSW1.
@@ -26,6 +30,10 @@ models:
 
   - name: stg_aemo__demand
     description: AEMO 5-minute demand per region. INTERVENTION = 0 only, keyed by interval start (AEST), Oct 2025 to Sep 2026.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["region_code", "interval_start_aest"]
     columns:
       - name: region_code
         description: NEM region, e.g. NSW1.

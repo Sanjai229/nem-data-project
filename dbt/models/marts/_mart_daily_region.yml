@@ -3,6 +3,10 @@ version: 2
 models:
   - name: mart_daily_region
     description: One row per region per market day. Daily demand and price from fact_price_demand, with that day's weather from fact_daily_weather.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["region_code", "date_key"]
     columns:
       - name: region_code
         description: NEM region, e.g. NSW1.

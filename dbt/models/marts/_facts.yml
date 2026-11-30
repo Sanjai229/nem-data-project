@@ -3,6 +3,10 @@ version: 2
 models:
   - name: fact_price_demand
     description: One row per region per 5-minute interval, with price and demand. Grain is region_code + date_key + time_key.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["region_code", "date_key", "time_key"]
     columns:
       - name: region_code
         description: NEM region, e.g. NSW1. Links to dim_region.
@@ -39,6 +43,10 @@ models:
 
   - name: fact_daily_weather
     description: One row per region per day, with weather from the region's BOM station. Grain is region_code + date_key.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["region_code", "date_key"]
     columns:
       - name: region_code
         description: NEM region, e.g. NSW1. Links to dim_region.
