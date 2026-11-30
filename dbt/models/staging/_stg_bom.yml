@@ -3,6 +3,10 @@ version: 2
 models:
   - name: stg_bom__daily_weather
     description: One row per BOM station per day, Oct 2025 to Sep 2026. Combines max temp, min temp, rainfall and solar exposure. Each measure keeps BOM's quality flag where BOM provides one.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["station_id", "obs_date"]
     columns:
       - name: station_id
         description: BOM station number, e.g. 066214 (Sydney Observatory Hill).

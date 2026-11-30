@@ -30,6 +30,7 @@ These are the main choices I made in this project, why I made them, and what I g
 | 24 | Removed the dbt State plugin |
 | 25 | Keys: date_key, time_key and region_code |
 | 26 | Two daily prices: simple and demand-weighted |
+| 27 | Own uniqueness test instead of a dbt package |
 
 ---
 
@@ -270,3 +271,13 @@ These are the main choices I made in this project, why I made them, and what I g
 **Why:** The simple average is the typical price in a 5-minute slot. The demand-weighted one shows what energy actually cost, because high-demand intervals count more. They answer different questions, so I keep both and label which one each chart uses. My mentor suggested this.
 
 **Downside:** Two similar columns can be mixed up. The column descriptions and chart labels make the difference clear.
+
+## 27. Own uniqueness test instead of a dbt package
+
+**What I chose:** A small generic test, unique_combination, in dbt/tests/generic/, used on 6 models to check their grain. Two singular tests check that every region has 288 intervals per day and that fact_daily_weather has a row for every region-day.
+
+**Other option I looked at:** dbt_utils.unique_combination_of_columns from the dbt_utils package.
+
+**Why:** It's only a few lines of SQL, so writing it myself avoids adding a package and keeps the project fully offline. The 288 test compares against every region-day from the dimensions, so a day with no rows at all is caught, not just a short day. The 1,825 row check catches a station that drops out of the inner join to dim_region without an error.
+
+**Downside:** A package version would be maintained by others. Mine needs looking after if dbt changes how tests work.
