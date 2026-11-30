@@ -30,6 +30,7 @@ select
     w.min_temp_c,
     w.min_temp_quality,
     w.rainfall_mm,
+    w.rainfall_period_days,
     w.rainfall_quality,
     w.solar_exposure_mj_m2
 from daily as d

@@ -50,6 +50,8 @@ models:
         description: Y = quality checked by BOM, N = not yet checked.
       - name: rainfall_mm
         description: Rainfall (mm) in the 24 hours to 9am.
+      - name: rainfall_period_days
+        description: How many days the rainfall value covers. 1 is normal. More than 1 means the value adds up several days, so it isn't one day's rain.
       - name: rainfall_quality
         description: Y = quality checked by BOM, N = not yet checked.
       - name: solar_exposure_mj_m2
