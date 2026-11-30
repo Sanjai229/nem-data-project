@@ -29,6 +29,7 @@ These are the main choices I made in this project, why I made them, and what I g
 | 23 | dbt setup: login outside the repo, staging views and marts tables |
 | 24 | Removed the dbt State plugin |
 | 25 | Keys: date_key, time_key and region_code |
+| 26 | Two daily prices: simple and demand-weighted |
 
 ---
 
@@ -261,3 +262,11 @@ These are the main choices I made in this project, why I made them, and what I g
 **Why:** date_key and time_key are readable and worked out straight from the timestamp, so the fact tables don't need lookup joins to get them. region_code is already unique, short and never changes, and it's what anyone reading the data recognises. Keeping the dimensions and keys is what makes this a proper star schema. My mentor confirmed both choices in the NEM-23 review.
 
 **Downside:** None at this size.
+
+## 26. Two daily prices: simple and demand-weighted
+
+**What I chose:** mart_daily_region has two daily prices. avg_price_aud_mwh is the simple average of the interval prices. demand_weighted_price_aud_mwh is sum(price x demand) / sum(demand).
+
+**Why:** The simple average is the typical price in a 5-minute slot. The demand-weighted one shows what energy actually cost, because high-demand intervals count more. They answer different questions, so I keep both and label which one each chart uses. My mentor suggested this.
+
+**Downside:** Two similar columns can be mixed up. The column descriptions and chart labels make the difference clear.

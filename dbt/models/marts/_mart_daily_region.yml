@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: mart_daily_region
+    description: One row per region per market day. Daily demand and price from fact_price_demand, with that day's weather from fact_daily_weather.
+    columns:
+      - name: region_code
+        description: NEM region, e.g. NSW1.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_code
+      - name: date_key
+        description: Market day as YYYYMMDD.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: intervals
+        description: Number of 5-minute intervals in the day. Should be 288.
+      - name: peak_demand_mw
+        description: Highest 5-minute demand of the day (MW).
+        data_tests:
+          - not_null
+      - name: avg_demand_mw
+        description: Average demand across the day (MW).
+      - name: avg_price_aud_mwh
+        description: Simple average of the day's interval prices ($/MWh). The typical price in a 5-minute slot.
+        data_tests:
+          - not_null
+      - name: demand_weighted_price_aud_mwh
+        description: sum(price x demand) / sum(demand) ($/MWh). What energy actually cost, as busy intervals count more.
+        data_tests:
+          - not_null
+      - name: max_price_aud_mwh
+        description: Highest interval price of the day ($/MWh).
+      - name: min_price_aud_mwh
+        description: Lowest interval price of the day ($/MWh). Can be negative.
+      - name: max_temp_c
+        description: Daily maximum temperature (°C) at the region's BOM station.
+      - name: max_temp_quality
+        description: Y = quality checked by BOM, N = not yet checked.
+      - name: min_temp_c
+        description: Daily minimum temperature (°C).
+      - name: min_temp_quality
+        description: Y = quality checked by BOM, N = not yet checked.
+      - name: rainfall_mm
+        description: Rainfall (mm) in the 24 hours to 9am.
+      - name: rainfall_period_days
+        description: How many days the rainfall value covers. 1 is normal. More than 1 means the value adds up several days, so it isn't one day's rain.
+      - name: rainfall_quality
+        description: Y = quality checked by BOM, N = not yet checked.
+      - name: solar_exposure_mj_m2
+        description: Daily solar exposure (MJ/m²).
