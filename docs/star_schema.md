@@ -17,7 +17,7 @@ erDiagram
     dim_date   ||--o{ fact_daily_weather : ""
 
     fact_price_demand {
-        int region_key FK
+        text region_code FK
         int date_key FK
         int time_key FK
         timestamp interval_end_aest
@@ -26,7 +26,7 @@ erDiagram
     }
 
     fact_daily_weather {
-        int region_key FK
+        text region_code FK
         int date_key FK
         numeric max_temp_c
         numeric min_temp_c
@@ -35,8 +35,7 @@ erDiagram
     }
 
     dim_region {
-        int region_key PK
-        text region_code
+        text region_code PK
         text state
         text capital_city
         text bom_station_name
@@ -79,11 +78,11 @@ erDiagram
 
 The main table. Price and demand for each region, every 5 minutes.
 
-**Key:** one row per (region_key, date_key, time_key).
+**Key:** one row per (region_code, date_key, time_key).
 
 | Column | Meaning |
 |---|---|
-| region_key | Links to dim_region |
+| region_code | Links to dim_region |
 | date_key | Links to dim_date, e.g. 20260115 |
 | time_key | Links to dim_time, e.g. 1430 for the 14:30 to 14:35 slot |
 | interval_end_aest | The original AEMO timestamp, kept for checking |
@@ -94,11 +93,11 @@ The main table. Price and demand for each region, every 5 minutes.
 
 Daily weather for each region, from one BOM station per region.
 
-**Key:** one row per (region_key, date_key).
+**Key:** one row per (region_code, date_key).
 
 | Column | Meaning |
 |---|---|
-| region_key | Links to dim_region |
+| region_code | Links to dim_region |
 | date_key | Links to dim_date |
 | max_temp_c | Daily maximum temperature (°C) |
 | min_temp_c | Daily minimum temperature (°C) |
@@ -111,7 +110,6 @@ Daily weather for each region, from one BOM station per region.
 
 | Column | Example |
 |---|---|
-| region_key | 1 |
 | region_code | NSW1 |
 | state | New South Wales |
 | capital_city | Sydney |
@@ -166,7 +164,7 @@ To compare price and demand with weather, I will build the daily roll-up as its 
 
 | Column | Meaning |
 |---|---|
-| region_key, date_key | Links to dim_region and dim_date |
+| region_code, date_key | Links to dim_region and dim_date |
 | peak_demand_mw | Highest 5-minute demand that day |
 | avg_price_aud_mwh | Average price that day |
 | max_price_aud_mwh | Highest price that day |
@@ -176,9 +174,9 @@ To compare price and demand with weather, I will build the daily roll-up as its 
 
 | Test | What it checks | Why |
 |---|---|---|
-| Unique (region_key, date_key, time_key) on fact_price_demand | No duplicate intervals | Duplicates would double count price and demand |
+| Unique (region_code, date_key, time_key) on fact_price_demand | No duplicate intervals | Duplicates would double count price and demand |
 | 288 rows per region per day | No missing intervals | Detects and reports gaps, a success criterion in scope.md |
-| Unique (region_key, date_key) on fact_daily_weather | One weather row per region per day | Stops weather being counted twice |
+| Unique (region_code, date_key) on fact_daily_weather | One weather row per region per day | Stops weather being counted twice |
 | Keys are not null and match a dimension row | Every fact row links to a real region, date and time | Rows with broken links would drop out of Power BI charts |
 
 ## Time rules
