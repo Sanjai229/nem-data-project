@@ -10,8 +10,8 @@ An end-to-end data pipeline using public Australian energy and weather data.
 |---|---|---|
 | M1 | Scope, star schema, decision log | Done |
 | M2 | Load raw data into PostgreSQL | Done |
-| M3 | Clean, model and test with dbt | Next |
-| M4 | Power BI dashboard and write-up | |
+| M3 | Clean, model and test with dbt | Done |
+| M4 | Power BI dashboard and write-up | Next |
 | M5 | Cloud and automation (Azure, GitHub Actions) | |
 
 ## Stack
@@ -30,6 +30,10 @@ nem-data-project/
 │   ├── load_bom.py     Loads BOM daily weather
 │   └── check_loads.py  Checks the raw data and writes the gap log
 ├── dbt/                dbt project (M3)
+│   ├── models/staging/ Cleaned views of the raw tables
+│   ├── models/marts/   Star schema tables and the daily mart
+│   ├── tests/          Custom tests (grain, 288 per day, row counts)
+│   └── macros/         Schema naming
 ├── dashboard/          Power BI dashboard (M4)
 ├── docs/               Scope, star schema and decision log
 ├── reports/            Gap log from the load checks
@@ -154,6 +158,57 @@ python ingestion/check_loads.py
 
 Checks that every region has 288 AEMO intervals per day with no duplicates, and every BOM station has one row per day. Blank values, multi-day values and unchecked (quality N) days are written to `reports/gap_log.csv`.
 
+## Transform with dbt
+
+dbt turns the raw tables into clean staging views and a star schema, and tests every step.
+
+**1. Set up the dbt login (once)**
+
+dbt reads its database login from your user folder, so the password never goes into the repo.
+
+```
+mkdir $HOME\.dbt
+Copy-Item dbt\profiles.example.yml $HOME\.dbt\profiles.yml
+```
+
+On Mac or Linux: `mkdir ~/.dbt` then `cp dbt/profiles.example.yml ~/.dbt/profiles.yml`
+
+Open the new `profiles.yml` and set `password` to your PostgreSQL password, in double quotes.
+
+**2. Check the connection**
+
+```
+cd dbt
+dbt debug
+```
+
+You should see `All checks passed!`
+
+**3. Build and test everything**
+
+```
+dbt build
+```
+
+This builds every model and runs every test. Expect `PASS=58`.
+
+| Schema | Model | What it holds | Rows |
+|---|---|---|---|
+| staging | `stg_aemo__price`, `stg_aemo__demand` | 5-minute price and demand, INTERVENTION = 0 only, keyed by interval start | 525,600 each |
+| staging | `stg_bom__daily_weather` | One row per station per day, with BOM quality flags | 1,825 |
+| marts | `dim_region`, `dim_date`, `dim_time` | Regions, days and 5-minute slots | 5 / 365 / 288 |
+| marts | `fact_price_demand` | Price and demand per region per interval | 525,600 |
+| marts | `fact_daily_weather` | Weather per region per day | 1,825 |
+| marts | `mart_daily_region` | Daily peak demand, simple and demand-weighted prices, and weather | 1,825 |
+
+Staging models are views. Marts are tables, so Power BI reads them quickly.
+
+**Tests include:**
+- One row per region per interval, and per station per day (no duplicates)
+- Exactly 288 intervals for every region on every day
+- A weather row for every region-day (1,825)
+- Every key in a fact table exists in its dimension
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -162,6 +217,8 @@ Checks that every region has 288 AEMO intervals per day with no duplicates, and 
 | `Missing DB_PASSWORD in .env` | Check `.env` exists in the main folder and every `DB_` line has a value |
 | `password authentication failed` | The password in `.env` doesn't match your PostgreSQL password |
 | `No BOM data files found` | The BOM `_Data.csv` files must be directly inside `data/bom/`, not in subfolders |
+| `dbt build` opens a browser to log in to dbt | The dbt-state add-on is installed. Run `python -m pip uninstall dbt-state -y` |
+| `password authentication failed` in `dbt debug` | The password in `~/.dbt/profiles.yml` is wrong. Put it in double quotes |
 
 ## Code quality
 
