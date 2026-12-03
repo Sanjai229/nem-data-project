@@ -32,6 +32,7 @@ These are the main choices I made in this project, why I made them, and what I g
 | 26 | Two daily prices: simple and demand-weighted |
 | 27 | Own uniqueness test instead of a dbt package |
 | 28 | Power BI: import mode, measures for interval prices |
+| 29 | Commit a Power BI template, not the .pbix |
 
 ---
 
@@ -294,3 +295,11 @@ These are the main choices I made in this project, why I made them, and what I g
 **Why:** Import mode is fast, and the data only changes when I re-run the pipeline. The daily prices are already in mart_daily_region, but the measures let charts slice by time of day too. Putting the price type in the measure name means every chart is labelled automatically. Sort columns built from season or time band caused a circular dependency in Power BI, so they use month and hour instead.
 
 **Downside:** The dashboard needs a manual refresh after the pipeline runs. The demand-weighted price is calculated in two places (dbt for daily, DAX for any slice), so both need to stay the same formula.
+
+## 29. Commit a Power BI template, not the .pbix
+
+**What I chose:** Commit dashboard/nem_dashboard.pbit (a Power BI template) and ignore *.pbix files.
+
+**Why:** A .pbix holds all the imported data, so every save would add another 12 MB copy to the repo's history. The template keeps the model, measures and pages without the data. Anyone can open it and refresh from their own database after running the pipeline. My mentor suggested this in the NEM-28 review.
+
+**Downside:** The template has to be exported again after each dashboard change. The first .pbix commit stays in the history.
