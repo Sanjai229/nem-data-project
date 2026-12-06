@@ -32,6 +32,12 @@ select
     w.rainfall_mm,
     w.rainfall_period_days,
     w.rainfall_quality,
+    -- BOM rainfall covers the 24 hours to 9am, so the NEXT day's value mostly
+    -- describes this day. Left blank when that value covers more than one day.
+    case
+        when lead(w.rainfall_period_days) over (partition by d.region_code order by d.date_key) = 1
+            then lead(w.rainfall_mm) over (partition by d.region_code order by d.date_key)
+    end as rainfall_day_mm,
     w.solar_exposure_mj_m2
 from daily as d
 left join {{ ref('fact_daily_weather') }} as w

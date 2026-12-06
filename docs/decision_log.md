@@ -33,6 +33,8 @@ These are the main choices I made in this project, why I made them, and what I g
 | 27 | Own uniqueness test instead of a dbt package |
 | 28 | Power BI: import mode, measures for interval prices |
 | 29 | Commit a Power BI template, not the .pbix |
+| 30 | Weather bands: 5°C temperature bands, wet day = 1 mm |
+| 31 | Rain for a day comes from the next morning's reading |
 
 ---
 
@@ -303,3 +305,19 @@ These are the main choices I made in this project, why I made them, and what I g
 **Why:** A .pbix holds all the imported data, so every save would add another 12 MB copy to the repo's history. The template keeps the model, measures and pages without the data. Anyone can open it and refresh from their own database after running the pipeline. My mentor suggested this in the NEM-28 review.
 
 **Downside:** The template has to be exported again after each dashboard change. The first .pbix commit stays in the history.
+
+## 30. Weather bands: 5°C temperature bands, wet day = 1 mm
+
+**What I chose:** The weather page groups days into 5°C bands of maximum temperature, and calls a day wet if it had 1 mm of rain or more. Days with no weather value are left out of the bar charts.
+
+**Why:** 5°C bands are wide enough to have plenty of days in each, and narrow enough to show the U shape in NSW and the climb in the heat in QLD. 1 mm is a common cut-off for a rain day, so a few drops don't count. Blank days are only 1 to 5 per region, so a bar for them would mislead.
+
+**Downside:** Bands hide detail inside each 5°C range. The scatter chart shows every day for that.
+
+## 31. Rain for a day comes from the next morning's reading
+
+**What I chose:** mart_daily_region has rainfall_day_mm, the next day's rainfall value, which covers the 24 hours to 9am and so mostly falls during this day. It's left blank when that value covers more than one day. The dry vs wet chart uses it.
+
+**Why:** BOM records rainfall over the 24 hours to 9am (decision 12). Using the same day's value compared each day's peak with mostly the previous day's rain. Doing it in dbt keeps the logic in one tested place (decision 13). My mentor suggested this in the NEM-30 review.
+
+**Downside:** It still includes the hours before 9am, which belong to the next day. The last day of the range has no next-day value.
