@@ -35,6 +35,7 @@ These are the main choices I made in this project, why I made them, and what I g
 | 29 | Commit a Power BI template, not the .pbix |
 | 30 | Weather bands: 5°C temperature bands, wet day = 1 mm |
 | 31 | Rain for a day comes from the next morning's reading |
+| 32 | Price spikes and extreme temperature days |
 
 ---
 
@@ -321,3 +322,11 @@ These are the main choices I made in this project, why I made them, and what I g
 **Why:** BOM records rainfall over the 24 hours to 9am (decision 12). Using the same day's value compared each day's peak with mostly the previous day's rain. Doing it in dbt keeps the logic in one tested place (decision 13). My mentor suggested this in the NEM-30 review.
 
 **Downside:** It still includes the hours before 9am, which belong to the next day. The last day of the range has no next-day value.
+
+## 32. Price spikes and extreme temperature days
+
+**Decision:** A price spike is any 5-minute price above $300/MWh. The number is stored once in `dbt_project.yml` as `price_spike_aud_mwh`. Hot days are the hottest 10% of days in each region (by max temp). Cold days are the coldest 10% (by min temp).
+
+**Why:** Normal prices sit around $50-$100, so $300 catches real stress events, not just the price cap. Thresholds are set per region because a hot day in Hobart is not a hot day in Brisbane. Keeping the spike level in one dbt variable means it can be changed in one place.
+
+**Also:** The time of day chart uses the median price. A few $20,300 intervals pull the average up and hide the normal daily shape.

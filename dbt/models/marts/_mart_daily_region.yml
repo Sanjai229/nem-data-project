@@ -44,6 +44,10 @@ models:
         description: Highest interval price of the day ($/MWh).
       - name: min_price_aud_mwh
         description: Lowest interval price of the day ($/MWh). Can be negative.
+      - name: spike_intervals
+        description: Number of 5-minute intervals in the day with a price above the spike threshold of $300/MWh (decision 32).
+        data_tests:
+          - not_null
       - name: max_temp_c
         description: Daily maximum temperature (°C) at the region's BOM station.
       - name: max_temp_quality
@@ -62,3 +66,12 @@ models:
         description: Y = quality checked by BOM, N = not yet checked.
       - name: solar_exposure_mj_m2
         description: Daily solar exposure (MJ/m²).
+      - name: temp_extreme
+        description: Hot if max temp is in the region's hottest 10% of days, Cold if min temp is in its coldest 10%, No data if weather is missing, otherwise Normal (decision 32).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Hot", "Cold", "Normal", "No data"]
+      - name: temp_extreme_order
+        description: Sort order for temp_extreme in Power BI (Cold 1, Normal 2, Hot 3, No data 4).

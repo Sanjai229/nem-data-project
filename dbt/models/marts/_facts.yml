@@ -40,6 +40,8 @@ models:
         description: Regional reference price in $/MWh.
       - name: demand_mw
         description: TOTALDEMAND in MW. Excludes rooftop solar.
+      - name: is_price_spike
+        description: True when the 5-minute price is above the price_spike_aud_mwh variable ($300/MWh).
 
   - name: fact_daily_weather
     description: One row per region per day, with weather from the region's BOM station. Grain is region_code + date_key.
