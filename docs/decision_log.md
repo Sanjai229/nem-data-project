@@ -36,6 +36,7 @@ These are the main choices I made in this project, why I made them, and what I g
 | 30 | Weather bands: 5°C temperature bands, wet day = 1 mm |
 | 31 | Rain for a day comes from the next morning's reading |
 | 32 | Price spikes and extreme temperature days |
+| 33 | Show the data limits on the dashboard |
 
 ---
 
@@ -330,3 +331,11 @@ These are the main choices I made in this project, why I made them, and what I g
 **Why:** Normal prices sit around $50-$100, so $300 catches real stress events, not just the price cap. Thresholds are set per region because a hot day in Hobart is not a hot day in Brisbane. Keeping the spike level in one dbt variable means it can be changed in one place.
 
 **Also:** The time of day chart uses the median price. A few $20,300 intervals pull the average up and hide the normal daily shape.
+
+## 33. Show the data limits on the dashboard
+
+**What I chose:** The last page of the dashboard, About the data, lists the sources, what each number means, how it was built, and its limits. A table shows the BOM quality flags and missing days for each region.
+
+**Why:** Someone reading the charts shouldn't need to open GitHub to know that demand leaves out rooftop solar, or that a lot of the weather data isn't quality checked yet. In decision 22 I kept the quality N values and said I would show the flag. This table does that.
+
+**Downside:** The text is typed into Power BI, so it has to be updated by hand if a definition changes, like the $300 spike level.
