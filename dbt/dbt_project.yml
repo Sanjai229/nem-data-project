@@ -17,3 +17,8 @@ models:
     marts:
       +schema: marts
       +materialized: table
+
+
+vars:
+  # A 5-minute price above this counts as a price spike (decision 32)
+  price_spike_aud_mwh: 300

@@ -36,5 +36,6 @@ select
     interval_start_aest,
     interval_end_aest,
     price_aud_mwh,
-    demand_mw
+    demand_mw,
+    price_aud_mwh > {{ var('price_spike_aud_mwh') }} as is_price_spike
 from joined
