@@ -326,11 +326,13 @@ These are the main choices I made in this project, why I made them, and what I g
 
 ## 32. Price spikes and extreme temperature days
 
-**Decision:** A price spike is any 5-minute price above $300/MWh. The number is stored once in `dbt_project.yml` as `price_spike_aud_mwh`. Hot days are the hottest 10% of days in each region (by max temp). Cold days are the coldest 10% (by min temp).
+**What I chose:** A price spike is any 5-minute price above $300/MWh. The number is stored once in `dbt_project.yml` as `price_spike_aud_mwh`. Hot days are the hottest 10% of days in each region (by max temp). Cold days are the coldest 10% (by min temp). The time of day chart uses the median price.
 
-**Why:** Normal prices sit around $50-$100, so $300 catches real stress events, not just the price cap. Thresholds are set per region because a hot day in Hobart is not a hot day in Brisbane. Keeping the spike level in one dbt variable means it can be changed in one place.
+**Why:** Normal prices sit around $50-$100, so $300 catches real stress events, not just the price cap. Thresholds are set per region because a hot day in Hobart is not a hot day in Brisbane. Keeping the spike level in one dbt variable means it can be changed in one place. The median is used because a few intervals at the price cap pull the average up and hide the normal daily shape.
 
-**Also:** The time of day chart uses the median price. A few $20,300 intervals pull the average up and hide the normal daily shape.
+**Price cap:** The market price cap was $20,300/MWh from 1 July 2025 to 30 June 2026, and NSW reached it on 10 October 2025. It rose to $23,200/MWh on 1 July 2026, so July to September 2026 in my data had a higher cap.
+
+**Downside:** $300 is my own cut-off, not an official AEMO level. A different number would change the spike counts.
 
 ## 33. Show the data limits on the dashboard
 
