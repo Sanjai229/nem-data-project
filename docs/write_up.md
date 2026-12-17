@@ -16,9 +16,11 @@ The full setup is in the [README](../README.md), and every main choice and its t
 
 ## What I found
 
+The charts behind these numbers are in the [dashboard screenshots](../README.md#dashboard).
+
 **1. Rooftop solar empties the grid at midday.** On a spring day in SA, grid demand falls to about 450 MW at midday, then climbs to about 1,600 MW in the evening. People still use power at midday, but their own solar panels cover most of it.
 
-**2. Cheap middays, expensive evenings.** In SA the typical midday price is below $0 in spring and summer, then about $100/MWh at 6 PM. Because far more power is used in the evening, the average price weighted by demand is about 25% higher than the simple average. A simple average makes power look cheaper than it really was.
+**2. Cheap middays, expensive evenings.** In SA the median midday price is below $0 in spring and summer, then about $100/MWh at 6 PM. Because far more power is used in the evening, the average price weighted by demand is about 25% higher than the simple average. A simple average makes power look cheaper than it really was.
 
 **3. Hot days bring price spikes.** I counted a spike as any 5-minute price above $300/MWh. On the hottest 10% of days, SA had a spike on 59% of days, against 18% on normal days. NSW went from 7% to 39%. Some days hit $20,300/MWh, the 2025-26 market price cap. NSW reached it on 10 October 2025. The cap rose to $23,200/MWh on 1 July 2026.
 
