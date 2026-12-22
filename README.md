@@ -12,7 +12,7 @@ An end-to-end data pipeline using public Australian energy and weather data.
 | M2 | Load raw data into PostgreSQL | Done |
 | M3 | Clean, model and test with dbt | Done |
 | M4 | Power BI dashboard and write-up | Done |
-| M5 | Cloud and automation (Azure, GitHub Actions) | Next |
+| M5 | Cloud and automation (Azure, GitHub Actions) | Optional |
 
 ## Dashboard
 
