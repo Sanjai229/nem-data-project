@@ -11,8 +11,28 @@ An end-to-end data pipeline using public Australian energy and weather data.
 | M1 | Scope, star schema, decision log | Done |
 | M2 | Load raw data into PostgreSQL | Done |
 | M3 | Clean, model and test with dbt | Done |
-| M4 | Power BI dashboard and write-up | Next |
-| M5 | Cloud and automation (Azure, GitHub Actions) | |
+| M4 | Power BI dashboard and write-up | Done |
+| M5 | Cloud and automation (Azure, GitHub Actions) | Optional |
+
+## Dashboard
+
+Four pages in Power BI. Read the [write-up](docs/write_up.md) for what they show.
+
+**1. Demand patterns** - how demand changes through the day and across seasons
+
+![Demand patterns](docs/images/demand_patterns.png)
+
+**2. Weather and demand** - how peak demand moves with temperature and rain
+
+![Weather and demand](docs/images/weather_and_demand.png)
+
+**3. Price spikes** - when prices spike, and how often that lines up with hot or cold days
+
+![Price spikes](docs/images/price_spikes.png)
+
+**4. About the data** - sources, definitions, limits and weather data quality
+
+![About the data](docs/images/about_the_data.png)
 
 ## Stack
 
@@ -34,8 +54,9 @@ nem-data-project/
 │   ├── models/marts/   Star schema tables and the daily mart
 │   ├── tests/          Custom tests (grain, 288 per day, row counts)
 │   └── macros/         Schema naming
-├── dashboard/          Power BI dashboard (M4)
-├── docs/               Scope, star schema and decision log
+├── dashboard/          Power BI template (nem_dashboard.pbit)
+├── docs/               Scope, star schema, decision log and write-up
+│   └── images/         Dashboard screenshots
 ├── reports/            Gap log from the load checks
 ├── data/               Downloaded files (not in Git)
 ├── .env.example        Template for database settings
@@ -190,7 +211,7 @@ You should see `All checks passed!`
 dbt build
 ```
 
-This builds every model and runs every test. Expect `PASS=58`.
+This builds every model and runs every test. Expect `PASS=61`.
 
 | Schema | Model | What it holds | Rows |
 |---|---|---|---|
@@ -209,6 +230,14 @@ Staging models are views. Marts are tables, so Power BI reads them quickly.
 - A weather row for every region-day (1,825)
 - Every key in a fact table exists in its dimension
 
+## Open the dashboard
+
+1. Run the ingestion and `dbt build` first, so the marts tables exist
+2. Open `dashboard/nem_dashboard.pbit` in Power BI Desktop
+3. When asked, choose **Database**, and sign in with your PostgreSQL user and password
+4. Power BI loads the marts tables from `nem_data` on `localhost`. This takes about a minute
+5. Save it as `nem_dashboard.pbix` in the same folder. `.pbix` files are in `.gitignore`, as they hold all the data (decision 29)
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -219,6 +248,7 @@ Staging models are views. Marts are tables, so Power BI reads them quickly.
 | `No BOM data files found` | The BOM `_Data.csv` files must be directly inside `data/bom/`, not in subfolders |
 | `dbt build` opens a browser to log in to dbt | The dbt-state add-on is installed. Run `python -m pip uninstall dbt-state -y` |
 | `password authentication failed` in `dbt debug` | The password in `~/.dbt/profiles.yml` is wrong. Put it in double quotes |
+| New dbt columns don't show in Power BI | Click **Home > Refresh** in Power BI |
 
 ## Code quality
 
@@ -231,6 +261,7 @@ python -m ruff check ingestion
 - [Scope](docs/scope.md) - question, data, what's in and out
 - [Star schema](docs/star_schema.md) - table design
 - [Decision log](docs/decision_log.md) - key choices, reasons and trade-offs
+- [Write-up](docs/write_up.md) - question, findings and limitations
 - [Gap log](reports/gap_log.csv) - results of the load checks
 
 ## Data credits
